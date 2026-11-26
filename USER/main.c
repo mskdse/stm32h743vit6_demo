@@ -18,27 +18,7 @@ static void sdio_sd_card_clk(SDCARD_EVENT enm)
 	{
 		memset(&fs,0,sizeof(FATFS));
 		f_mount(&fs,"1:",1);
-		
-		if(wm8978_init(44100,WM8978_OUTPUT_SPEAKER)!=HAL_OK)
-    {
-        printf("WM8978 init failed\r\n");
-        return;
-    }
-		
-    if(audio_wave_init("1:/Sounds/test1_wav.wav")!=AUDIO_WAVE_OK)
-    {
-        printf("WAV init failed\r\n");
-        return;
-    }
-    
-		wm8978_set_volume(40);
-		
-    if(audio_wave_start()!=AUDIO_WAVE_OK)
-    {
-        printf("WAV start failed\r\n");
-        return;
-    }
-		//f_mount(&fs,"1:",0);
+		f_mount(&fs,"1:",0);
 	}
 }
 
@@ -96,12 +76,6 @@ static void FREERTOS_MAIN_TASK(void * pvParameters)
 						lv_task_handler();
 					}
 			#endif
-		}
-		
-		if(audio_wave_is_playing())
-		{
-			AUDIO_WAVE_Status ret=audio_wave_process();
-			if(ret==AUDIO_WAVE_ERROR || ret==AUDIO_WAVE_EOF) audio_wave_stop();
 		}
 	
 		static uint32_t sd_last_scan = 0;

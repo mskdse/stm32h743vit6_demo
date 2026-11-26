@@ -251,6 +251,7 @@
 ".\outfiles\networkhandler.o"
 ".\outfiles\opener.o"
 ".\outfiles\opener_error.o"
+".\outfiles\ethlinkcbs.o"
 ".\outfiles\sampleapplication.o"
 ".\outfiles\eventrecorder.o"
 ".\outfiles\retarget_io.o"
