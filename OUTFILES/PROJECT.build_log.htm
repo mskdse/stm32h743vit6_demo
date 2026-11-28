@@ -22,14 +22,22 @@ Dialog DLL:      TCM.DLL V1.53.0.0
  
 <h2>Project:</h2>
 D:\stm32h743vit6_demo\PROJECT.uvprojx
-Project File Date:  11/26/2026
+Project File Date:  11/28/2026
 
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'F:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'PROJECT'
 Note: source file '.\TJpegDec\src\tjpgd.c' - object file renamed from '.\OUTFILES\tjpgd.o' to '.\OUTFILES\tjpgd_1.o'.
 Note: source file '.\FreeRTOS\Source\portable\RVDS\ARM_CM7\r0p1\port.c' - object file renamed from '.\OUTFILES\port.o' to '.\OUTFILES\port_1.o'.
-".\OUTFILES\PROJECT.axf" - 0 Error(s), 0 Warning(s).
+compiling usbh_msc_app.c...
+compiling diskio.c...
+compiling main.c...
+linking...
+.\OUTFILES\PROJECT.sct(110): warning: L6314W: No section matches pattern *(.spi_flash_ro).
+Program Size: Code=68724 RO-data=99720 RW-data=94456 ZI-data=69308  
+Finished: 0 information, 1 warning and 0 error messages.
+FromELF: creating hex file...
+".\OUTFILES\PROJECT.axf" - 0 Error(s), 1 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -53,13 +61,13 @@ Package Vendor: Keil
 <h2>Collection of Component Files used:</h2>
 
    * Component: Keil.ARM Compiler::Compiler:Event Recorder:DAP:1.4.0
-      Source file:   Source\EventRecorder.c
-      Include file:  Include\EventRecorder.h
       Include file:  Config\EventRecorderConf.h
+      Include file:  Include\EventRecorder.h
+      Source file:   Source\EventRecorder.c
 
    * Component: Keil.ARM Compiler::Compiler:I/O:STDOUT:Breakpoint:1.2.0
       Source file:   Source\retarget_io.c
-Build Time Elapsed:  00:00:16
+Build Time Elapsed:  00:00:37
 </pre>
 </body>
 </html>

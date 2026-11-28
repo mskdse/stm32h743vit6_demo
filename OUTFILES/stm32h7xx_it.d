@@ -107,3 +107,4 @@
 .\outfiles\stm32h7xx_it.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_ll_usb.h
 .\outfiles\stm32h7xx_it.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 .\outfiles\stm32h7xx_it.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
+.\outfiles\stm32h7xx_it.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h

@@ -7,7 +7,11 @@
 /* storage control modules to the FatFs module with a defined API.       */
 /*-----------------------------------------------------------------------*/
 #include "ff.h"			/* Basic definitions of FatFs */
-#include "diskio.h"		/* Declarations FatFs MAI */
+#include "diskio.h"
+#include "USBH_OPTS.h"
+#if USBH_APP_USE_MSC
+#include "usbh_msc_app.h"
+#endif		/* Declarations FatFs MAI */
 
 /* 如果程序下载到QSPI_FLASH，那就不要给它移植文件系统除非你愿意牺牲cache性能或者处理cache一致性问题并且还要确保不要把程序空间擦写掉
    或者可以把QSPI_FLASH运行程序和存储数据分块，分别设置不同的Cache属性。
@@ -22,6 +26,7 @@
 //#define DEV_QSPI_FLASH	0	/* Map FTL to physical drive 0 */
 #define DEV_SPI_FLASH	       0
 #define DEV_SDIO_CARD	       1
+#define DEV_USB_MSC           2
 
 /* 用来处理SDIO+DMA的四字节对齐的问题，之前的做法强制让结构体四字节对齐根本是无效的，它只能保证初始是四字节对齐 */
 __attribute__((section(".RAM_D1"), aligned(4)))static uint8_t sd_align_buf[512];
@@ -40,6 +45,9 @@ DSTATUS disk_status (
 
 	switch (pdrv) 
  {
+#if USBH_APP_USE_MSC
+		case DEV_USB_MSC: return USBH_MSC_APP_DiskStatus();
+#endif
 		case DEV_SPI_FLASH :
 		{
 			flashid = spi_flash_w25q128_read_id();
@@ -72,6 +80,9 @@ DSTATUS disk_initialize (
 
 	switch (pdrv) 
  {
+#if USBH_APP_USE_MSC
+		case DEV_USB_MSC: return USBH_MSC_APP_DiskStatus();
+#endif
 		case DEV_SPI_FLASH :
 		{
 			spi_flash_w25q128_init();
@@ -102,6 +113,9 @@ DRESULT disk_read (
 {
 	switch (pdrv) 
  {
+#if USBH_APP_USE_MSC
+		case DEV_USB_MSC: return USBH_MSC_APP_DiskRead(buff, sector, count);
+#endif
 		case DEV_SPI_FLASH :
 		{	
 			spi_flash_read((sector<<SECTOR_SIZE_BIT),buff,(count<<SECTOR_SIZE_BIT));
@@ -147,6 +161,9 @@ DRESULT disk_write (
 {
 	switch (pdrv) 
  {
+#if USBH_APP_USE_MSC
+		case DEV_USB_MSC: return USBH_MSC_APP_DiskWrite(buff, sector, count);
+#endif
 		case DEV_SPI_FLASH :
 		{
 			for(int i=0;i<count;i++) spi_flash_erase_sector_4k(((sector+i)<<SECTOR_SIZE_BIT));
@@ -193,6 +210,9 @@ DRESULT disk_ioctl (
 	HAL_SD_CardInfoTypeDef sd_info;
 	switch (pdrv) 
 	{
+#if USBH_APP_USE_MSC
+		case DEV_USB_MSC: return USBH_MSC_APP_DiskIoctl(cmd, buff);
+#endif
 		case DEV_SPI_FLASH :
 		{
 			 if(GET_SECTOR_COUNT==cmd)      *(LBA_t*)buff=(W25Q128_SIZE/SECTOR_SIZE);

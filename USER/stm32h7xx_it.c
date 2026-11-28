@@ -21,7 +21,37 @@
 /* Includes ------------------------------------------------------------------*/
 #include "stm32h7xx_it.h"
 #include "stm32h7xx_hal.h"
+#include "USBH_OPTS.h"
 
+/* USB中断相关的定义，USE_USB_FS这个作为预编译宏即可 */
+#if USBH_APP_ENABLE
+extern HCD_HandleTypeDef hhcd;
+#else
+extern PCD_HandleTypeDef hpcd;
+#endif
+#ifdef USE_USB_FS
+void OTG_FS_IRQHandler(void);
+#else
+void OTG_HS_IRQHandler(void);
+#endif
+
+/**
+  * @brief  This function handles USB-On-The-Go FS/HS global interrupt request.
+  * @param  None
+  * @retval None
+  */
+#ifdef USE_USB_FS
+void OTG_FS_IRQHandler(void)
+#else
+void OTG_HS_IRQHandler(void)
+#endif
+{
+#if USBH_APP_ENABLE
+  HAL_HCD_IRQHandler(&hhcd);
+#else
+  HAL_PCD_IRQHandler(&hpcd);
+#endif
+}
 
 /** @addtogroup STM32H7xx_HAL_Examples
   * @{

@@ -1,4 +1,9 @@
 #include "main.h"
+#include "USBD_OPTS.h"
+#include "USBH_OPTS.h"
+#if USBH_APP_ENABLE && USBH_APP_USE_MSC
+#include "usbh_msc_app.h"
+#endif
 
 static void SystemClock_Config(void);
 static void Error_Handler(void);
@@ -39,10 +44,18 @@ static void FREERTOS_MAIN_TASK(void * pvParameters)
 	
 #endif	
 	
+#if USBH_APP_ENABLE && USBH_APP_USE_MSC
+	if (USBH_MSC_APP_Init() != 0) Error_Handler();
+#else
 	usart1_my_printf("APP_TASK_RUN......\r\n");
+#endif
 	SEGGER_RTT_printf(0,"APP_TASK_RUN......\r\n");
   for(;;)
 	{
+#if USBH_APP_ENABLE && USBH_APP_USE_MSC
+		USBH_MSC_APP_Process();
+		USBH_MSC_APP_ShellProcess();
+#endif
 		{
 			#if USE_BORAD_RUN
 				static uint8_t keycnt=0;
@@ -61,6 +74,7 @@ static void FREERTOS_MAIN_TASK(void * pvParameters)
 			#if USE_LVGL_RUN
 				lv_tick_inc(1);
 			#endif
+			
 			vTaskDelay(1);//非实时任务，软件定时器都不需要，直接在这延时就行
 		}
 		{
