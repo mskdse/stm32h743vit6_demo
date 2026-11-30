@@ -1,5 +1,5 @@
 #include "USBD_OPTS.h"
-#if USBD_APP_USE_HID
+#if USBD_APP_USE_HID || USBD_APP_USE_COMPOSITE
 
 #include "usbd_hid_app.h"
 #include "usbd_core.h"
@@ -8,7 +8,11 @@
 #include "stm32h7xx_hal.h"
 #include <string.h>
 
+#if USBD_APP_USE_HID
 __attribute__((section(".RAM_D1"), aligned(4))) USBD_HandleTypeDef USBD_Device;
+#else
+extern USBD_HandleTypeDef USBD_Device;
+#endif
 extern PCD_HandleTypeDef hpcd;
 
 __attribute__((section(".RAM_D1"), aligned(4))) static uint8_t tx_report[9];
@@ -24,6 +28,7 @@ static uint8_t next_is_mouse;
  * 调用方法：由 USBD_HID_APP_Init 在设备启动前调用。
  * 参数 - 无。
  * 返回：配置成功为 0，失败为 -1。 */
+#if USBD_APP_USE_HID
 static int usb_clock_init(void)
 {
   RCC_PeriphCLKInitTypeDef clock = {0};
@@ -62,7 +67,11 @@ int USBD_HID_APP_Init(void)
  * 调用方法：main.c 中统一调用一次；等同于 USBD_HID_APP_Init。
  * 参数 - 无。
  * 返回：成功为 0，失败为 -1。 */
+#if USBD_APP_ENABLE
 int USBD_APP_Init(void) { return USBD_HID_APP_Init(); }
+void USBD_APP_prc_1ms(void) { USBD_HID_APP_prc_1ms(); }
+#endif
+#endif /* USBD_APP_USE_HID */
 
 /* 功能：查询 HID 是否已被主机配置。
  * 调用方法：需要判断报告是否具备发送条件时调用。
@@ -206,10 +215,16 @@ void USBD_HID_APP_prc_1ms(void)
 {
   USBD_HID_HandleTypeDef *hhid;
   int8_t dx, dy, wheel;
-  if (!USBD_HID_APP_IsConfigured()) return;
-  hhid = (USBD_HID_HandleTypeDef *)USBD_Device.pClassDataCmsit[0];
+  if (!USBD_HID_APP_IsConfigured())                 return;
+  hhid = (USBD_HID_HandleTypeDef *)USBD_Device.pClassDataCmsit[
+#if USBD_APP_USE_COMPOSITE
+    USBD_APP_HID_CLASS_ID
+#else
+    0
+#endif
+  ];
   if (hhid == NULL || hhid->state != USBD_HID_IDLE) return;
-  if (!key_dirty && !mouse_dirty) return;
+  if (!key_dirty && !mouse_dirty)                   return;
 
   if (key_dirty && (!mouse_dirty || !next_is_mouse))
   {
@@ -217,7 +232,11 @@ void USBD_HID_APP_prc_1ms(void)
     tx_report[1] = key_modifiers;
     tx_report[2] = 0U;
     memcpy(&tx_report[3], key_usages, 6);
-    if (USBD_HID_SendReport(&USBD_Device, tx_report, 9U) == (uint8_t)USBD_OK)
+    if (USBD_HID_SendReport(&USBD_Device, tx_report, 9U
+#if USBD_APP_USE_COMPOSITE
+                            , USBD_APP_HID_CLASS_ID
+#endif
+                           ) == (uint8_t)USBD_OK)
     {
       key_dirty = 0U;
       next_is_mouse = 1U;
@@ -233,7 +252,11 @@ void USBD_HID_APP_prc_1ms(void)
   tx_report[2] = (uint8_t)dx;
   tx_report[3] = (uint8_t)dy;
   tx_report[4] = (uint8_t)wheel;
-  if (USBD_HID_SendReport(&USBD_Device, tx_report, 5U) == (uint8_t)USBD_OK)
+  if (USBD_HID_SendReport(&USBD_Device, tx_report, 5U
+#if USBD_APP_USE_COMPOSITE
+                          , USBD_APP_HID_CLASS_ID
+#endif
+                         ) == (uint8_t)USBD_OK)
   {
     mouse_dx -= dx;
     mouse_dy -= dy;

@@ -1,5 +1,6 @@
 #include "USBH_OPTS.h"
-#if USBH_APP_USE_MSC
+#if USBH_APP_ENABLE && (USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE)
+#include "SEGGER_RTT.h"
 #include "usbh_msc_app.h"
 #include "usbh_msc.h"
 #include "stm32h7xx_hal.h"
@@ -12,7 +13,9 @@
 
 #define MSC_DRIVE "2:"
 #define SHELL_PATH_MAX 256U
-static USBH_HandleTypeDef host;
+static USBH_HandleTypeDef owned_host;
+static USBH_HandleTypeDef *host_ptr = &owned_host;
+#define host (*host_ptr)
 static FATFS volume;
 static FIL opened_file;
 static uint8_t host_connected, mounted, file_open, mount_reported;
@@ -23,6 +26,29 @@ static char shell_path[SHELL_PATH_MAX] = "/";
 static char command_line[128];
 static uint16_t command_length;
 static uint8_t serial_input[1024];
+
+static const char * const shell_command_names[USBH_MSC_SHELL_CMD_COUNT] =
+{
+  [USBH_MSC_SHELL_CMD_LS] = "ls",
+  [USBH_MSC_SHELL_CMD_PWD] = "pwd",
+  [USBH_MSC_SHELL_CMD_STATUS] = "status",
+  [USBH_MSC_SHELL_CMD_CD] = "cd",
+  [USBH_MSC_SHELL_CMD_CAT] = "cat",
+  [USBH_MSC_SHELL_CMD_RM] = "rm",
+  [USBH_MSC_SHELL_CMD_MKDIR] = "mkdir",
+  [USBH_MSC_SHELL_CMD_ECHO] = "echo",
+  [USBH_MSC_SHELL_CMD_TOUCH] = "touch",
+  [USBH_MSC_SHELL_CMD_HELP] = "help"
+};
+
+static USBH_MSC_ShellCommand Shell_ParseCommand(const char *name)
+{
+  unsigned int i;
+  if (*name == 0) return USBH_MSC_SHELL_CMD_LS;
+  for (i = 0U; i < USBH_MSC_SHELL_CMD_COUNT; ++i)
+    if (strcmp(name, shell_command_names[i]) == 0) return (USBH_MSC_ShellCommand)i;
+  return USBH_MSC_SHELL_CMD_INVALID;
+}
 
 static void Shell_Print(const char *format, ...)
 {
@@ -82,7 +108,8 @@ static int Shell_Resolve(const char *arg, char *path, size_t capacity)
 
 static void MSC_Event(USBH_HandleTypeDef *phost, uint8_t event)
 {
-  (void)phost;
+  SEGGER_RTT_printf(0, "[USBH MSC] event=%u state=%u\r\n", (unsigned)event,
+                    (unsigned)phost->gState);
   if (event == HOST_USER_CLASS_ACTIVE) host_connected = 1U;
   else if (event == HOST_USER_DISCONNECTION || event == HOST_USER_UNRECOVERED_ERROR)
   {
@@ -95,6 +122,24 @@ static void MSC_Event(USBH_HandleTypeDef *phost, uint8_t event)
     shell_path[0] = '/'; shell_path[1] = 0;
   }
 }
+
+#if USBH_APP_USE_COMPOSITE
+void USBH_MSC_APP_AttachHost(USBH_HandleTypeDef *phost)
+{
+  host_ptr = phost;
+  host_connected = mounted = file_open = mount_reported = 0U;
+  next_mount_attempt = 0U;
+  command_length = 0U;
+  block_size = 0U;
+  block_count = 0U;
+  shell_path[0] = '/'; shell_path[1] = 0;
+  memset(&volume, 0, sizeof(volume));
+}
+void USBH_MSC_APP_HostEvent(USBH_HandleTypeDef *phost, uint8_t event)
+{
+  MSC_Event(phost, event);
+}
+#endif
 
 int USBH_MSC_APP_Init(void)
 {
@@ -109,7 +154,12 @@ int USBH_MSC_APP_Init(void)
   clock.PLL3.PLL3RGE = RCC_PLL3VCIRANGE_0;
   clock.PeriphClockSelection = RCC_PERIPHCLK_USB;
   clock.UsbClockSelection = RCC_USBCLKSOURCE_PLL3;
-  if (HAL_RCCEx_PeriphCLKConfig(&clock) != HAL_OK) return -1;
+  if (HAL_RCCEx_PeriphCLKConfig(&clock) != HAL_OK)
+  {
+    SEGGER_RTT_WriteString(0, "[USBH MSC] USB clock init failed\r\n");
+    return -1;
+  }
+  HAL_PWREx_EnableUSBVoltageDetector();
   memset(&host, 0, sizeof(host));
   memset(&volume, 0, sizeof(volume));
   host_connected = mounted = file_open = mount_reported = 0U;
@@ -118,7 +168,9 @@ int USBH_MSC_APP_Init(void)
   shell_path[0] = '/'; shell_path[1] = 0;
   if (USBH_Init(&host, MSC_Event, 0U) != USBH_OK) return -1;
   if (USBH_RegisterClass(&host, USBH_MSC_CLASS) != USBH_OK) return -1;
-  return USBH_Start(&host) == USBH_OK ? 0 : -1;
+  if (USBH_Start(&host) != USBH_OK) return -1;
+  SEGGER_RTT_WriteString(0, "[USBH MSC] host started\r\n");
+  return 0;
 }
 
 int USBH_MSC_APP_IsMounted(void) { return mounted ? 1 : 0; }
@@ -189,7 +241,16 @@ static void Shell_List(const char *path)
 void USBH_MSC_APP_Process(void)
 {
   FRESULT result;
-  (void)USBH_Process(&host);
+  static uint32_t report_tick;
+  static uint8_t reported_state = 0xffU;
+  if (host_ptr == &owned_host) (void)USBH_Process(&host);
+  if (reported_state != (uint8_t)host.gState || HAL_GetTick() - report_tick >= 5000U)
+  {
+    report_tick = HAL_GetTick();
+    reported_state = (uint8_t)host.gState;
+    SEGGER_RTT_printf(0, "[USBH MSC] state=%u connected=%u mounted=%u\r\n",
+                      (unsigned)reported_state, (unsigned)host_connected, (unsigned)mounted);
+  }
   if (mounted || !host_connected || host.gState != HOST_CLASS ||
       HAL_GetTick() < next_mount_attempt) return;
   if (DiskCapacity() != 0) return;
@@ -197,6 +258,7 @@ void USBH_MSC_APP_Process(void)
   if (result == FR_OK)
   {
     mounted = 1U;
+    SEGGER_RTT_WriteString(0, "[USBH MSC] FATFS mounted\r\n");
     Shell_List(shell_path);
   }
   else if (!mount_reported)
@@ -307,20 +369,41 @@ static void Shell_Command(char *line)
   char path[SHELL_PATH_MAX], full[SHELL_PATH_MAX + 3U];
   FILINFO info;
   uint8_t data[64];
+  USBH_MSC_ShellCommand command;
   int fd, n;
-  unsigned int total;
+  unsigned int total, i;
   while (*line == ' ') ++line;
   space = strchr(line, ' ');
   if (space != NULL) { *space++ = 0; while (*space == ' ') ++space; }
   arg = space;
-  if (*line == 0 || strcmp(line, "ls") == 0) { Shell_List(shell_path); return; }
-  if (strcmp(line, "pwd") == 0) { Shell_Print("%s\r\n", shell_path); return; }
-  if (strcmp(line, "help") == 0)
+  command = Shell_ParseCommand(line);
+  if (command == USBH_MSC_SHELL_CMD_LS)
   {
-    Shell_Print("ls pwd cd cat rm mkdir echo help\r\n");
+    if (mounted) Shell_List(shell_path);
+    else Shell_Print("USB MSC not mounted (host state %u)\r\n", (unsigned)host.gState);
     return;
   }
-  if (strcmp(line, "echo") == 0)
+  if (command == USBH_MSC_SHELL_CMD_PWD) { Shell_Print("%s\r\n", shell_path); return; }
+  if (command == USBH_MSC_SHELL_CMD_STATUS)
+  {
+    Shell_Print("host state=%u connected=%u mounted=%u\r\n", (unsigned)host.gState,
+                (unsigned)host_connected, (unsigned)mounted);
+    return;
+  }
+  if (command == USBH_MSC_SHELL_CMD_HELP)
+  {
+    for (i = 0U; i < USBH_MSC_SHELL_CMD_COUNT; ++i)
+      Shell_Print("%s%s", shell_command_names[i],
+                  i + 1U == USBH_MSC_SHELL_CMD_COUNT ? "\r\n" : " ");
+    return;
+  }
+  if (command == USBH_MSC_SHELL_CMD_INVALID)
+  {
+    Shell_Print("unknown command: %s\r\n", line);
+    return;
+  }
+  if (!mounted) { Shell_Print("USB MSC not mounted\r\n"); return; }
+  if (command == USBH_MSC_SHELL_CMD_ECHO)
   {
     if (arg == NULL || (redirect = strrchr(arg, '>')) == NULL)
       { Shell_Print("usage: echo text > file\r\n"); return; }
@@ -338,7 +421,7 @@ static void Shell_Command(char *line)
     else Shell_List(shell_path);
     return;
   }
-  if (strcmp(line, "cd") == 0)
+  if (command == USBH_MSC_SHELL_CMD_CD)
   {
     if (arg == NULL || *arg == 0 || strcmp(arg, "/") == 0) { strcpy(shell_path, "/"); Shell_List(shell_path); return; }
     if (strcmp(arg, "..") == 0)
@@ -357,7 +440,15 @@ static void Shell_Command(char *line)
   }
   if (arg == NULL || *arg == 0 || Shell_Resolve(arg, path, sizeof(path)) != 0)
     { Shell_Print("%s: invalid path\r\n", line); return; }
-  if (strcmp(line, "cat") == 0)
+  if (command == USBH_MSC_SHELL_CMD_TOUCH)
+  {
+    fd = USBH_MSC_APP_Open(path, USBH_MSC_O_WRONLY | USBH_MSC_O_CREAT);
+    if (fd < 0) { Shell_Print("touch: open error %d\r\n", errno); return; }
+    if (USBH_MSC_APP_Close(fd) != 0) Shell_Print("touch: close error %d\r\n", errno);
+    else Shell_List(shell_path);
+    return;
+  }
+  if (command == USBH_MSC_SHELL_CMD_CAT)
   {
     fd = USBH_MSC_APP_Open(path, USBH_MSC_O_RDONLY);
     if (fd < 0) { Shell_Print("cat: open error %d\r\n", errno); return; }
@@ -378,25 +469,24 @@ static void Shell_Command(char *line)
     if (total >= 4096U) Shell_Print("cat: output limited to 4096 bytes\r\n");
     return;
   }
-  if (strcmp(line, "rm") == 0)
+  if (command == USBH_MSC_SHELL_CMD_RM)
   {
     if (USBH_MSC_APP_Unlink(path) != 0) Shell_Print("rm: error %d\r\n", errno);
     else Shell_List(shell_path);
     return;
   }
-  if (strcmp(line, "mkdir") == 0)
+  if (command == USBH_MSC_SHELL_CMD_MKDIR)
   {
     if (USBH_MSC_APP_Mkdir(path) != 0) Shell_Print("mkdir: error %d\r\n", errno);
     else Shell_List(shell_path);
     return;
   }
-  Shell_Print("unknown command: %s\r\n", line);
 }
 
 void USBH_MSC_APP_ShellProcess(void)
 {
   uint16_t count, i;
-  if (!mounted || !usart1_fifo_out(serial_input, &count)) return;
+  if (!usart1_fifo_out(serial_input, &count)) return;
   for (i = 0U; i < count; ++i)
   {
     uint8_t ch = serial_input[i];
@@ -417,4 +507,21 @@ void USBH_MSC_APP_ShellProcess(void)
       command_line[command_length++] = (char)ch;
   }
 }
-#endif /* USBH_APP_USE_MSC */
+/* 功能：通过统一入口初始化 MSC 主机。
+ * 调用方法：由主任务在调度器启动后调用一次。
+ * 参数 - 无。
+ * 返回：成功为 0，失败为 -1。 */
+#if !USBH_APP_USE_COMPOSITE
+int USBH_APP_Init(void) { return USBH_MSC_APP_Init(); }
+
+/* 功能：持续推进 MSC 枚举、挂载及串口 Shell 命令处理。
+ * 调用方法：由主任务在主循环每轮调用。
+ * 参数 - 无。
+ * 返回 - 无。 */
+void USBH_APP_prc_loop(void)
+{
+  USBH_MSC_APP_Process();
+  USBH_MSC_APP_ShellProcess();
+}
+#endif
+#endif /* USBH_APP_ENABLE && USBH_APP_USE_MSC */

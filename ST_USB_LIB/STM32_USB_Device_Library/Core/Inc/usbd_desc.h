@@ -33,7 +33,9 @@
 #define  USB_SIZ_STRING_SERIAL       0x1A
 /* Exported macro ------------------------------------------------------------*/
 /* Exported functions ------------------------------------------------------- */
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_COMPOSITE
+extern USBD_DescriptorsTypeDef Composite_Desc;
+#elif USBD_APP_USE_CDC
 extern USBD_DescriptorsTypeDef VCP_Desc;
 #elif USBD_APP_USE_MSC
 extern USBD_DescriptorsTypeDef MSC_Desc;

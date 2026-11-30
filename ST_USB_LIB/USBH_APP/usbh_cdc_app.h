@@ -4,6 +4,11 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <errno.h>
+#include "usbh_core.h"
+
+/* 复合主机内部：绑定共享主机句柄，并转发插拔事件。 */
+void USBH_CDC_APP_AttachHost(USBH_HandleTypeDef *phost);
+void USBH_CDC_APP_HostEvent(USBH_HandleTypeDef *phost, uint8_t event);
 
 #ifndef EBADF
 #define EBADF 9

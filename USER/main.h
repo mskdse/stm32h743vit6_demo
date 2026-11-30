@@ -61,4 +61,8 @@
 #include "avilib_app.h"
 #include "wm8978.h"
 #include "audio_wave.h"
+
+#include "USBD_OPTS.h"
+#include "USBH_OPTS.h"
+
 #endif

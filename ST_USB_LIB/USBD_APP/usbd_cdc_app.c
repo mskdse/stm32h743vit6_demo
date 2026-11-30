@@ -1,5 +1,5 @@
 #include "USBD_OPTS.h"
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_CDC || USBD_APP_USE_COMPOSITE
 
 #include "usbd_cdc_app.h"
 #include "usbd_core.h"
@@ -9,7 +9,11 @@
 #include "stm32h7xx_hal.h"
 #include <string.h>
 
+#if USBD_APP_USE_CDC
 __attribute__((section(".RAM_D1"), aligned(4))) USBD_HandleTypeDef USBD_Device;
+#else
+extern USBD_HandleTypeDef USBD_Device;
+#endif
 extern PCD_HandleTypeDef hpcd;
 
 static uint8_t cdc_open;
@@ -21,6 +25,7 @@ static uint16_t read_offset;
  * 调用方法：由 USBD_CDC_APP_Init 在设备启动前调用。
  * 参数 - 无。
  * 返回：配置成功为 0，失败为 -1。 */
+#if USBD_APP_USE_CDC
 static int usb_clock_init(void)
 {
   RCC_PeriphCLKInitTypeDef clock = {0};
@@ -59,7 +64,10 @@ int USBD_CDC_APP_Init(void)
  * 调用方法：main.c 中统一调用一次；等同于 USBD_CDC_APP_Init。
  * 参数 - 无。
  * 返回：成功为 0，失败为 -1。 */
+#if USBD_APP_ENABLE
 int USBD_APP_Init(void) { return USBD_CDC_APP_Init(); }
+#endif
+#endif /* USBD_APP_USE_CDC */
 
 /* 功能：获取本地 CDC 文件描述符。
  * 调用方法：主机完成配置后调用一次，使用完毕调用 USBD_CDC_APP_Close。

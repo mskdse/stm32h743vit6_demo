@@ -47,7 +47,7 @@ EndBSPDependencies */
 
 /* Includes ------------------------------------------------------------------*/
 #include "USBH_OPTS.h"
-#if USBH_APP_USE_CDC_ACM
+#if USBH_APP_USE_CDC_ACM || USBH_APP_USE_COMPOSITE
 #include "usbh_cdc.h"
 
 /** @addtogroup USBH_LIB

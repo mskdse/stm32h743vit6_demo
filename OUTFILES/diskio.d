@@ -7,7 +7,8 @@
 .\outfiles\diskio.o: .\ST_USB_LIB\USBH_APP\usbh_msc_app.h
 .\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
 .\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\errno.h
-.\outfiles\diskio.o: .\DRIVER\QSPI_FLASH\qspi_flash.h
+.\outfiles\diskio.o: .\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc\usbh_core.h
+.\outfiles\diskio.o: .\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc\usbh_conf.h
 .\outfiles\diskio.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
 .\outfiles\diskio.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_conf.h
 .\outfiles\diskio.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h
@@ -113,8 +114,15 @@
 .\outfiles\diskio.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_ll_usb.h
 .\outfiles\diskio.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 .\outfiles\diskio.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
+.\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+.\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+.\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+.\outfiles\diskio.o: .\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc\usbh_def.h
+.\outfiles\diskio.o: .\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc\usbh_ioreq.h
+.\outfiles\diskio.o: .\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc\usbh_core.h
+.\outfiles\diskio.o: .\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc\usbh_pipes.h
+.\outfiles\diskio.o: .\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc\usbh_ctlreq.h
+.\outfiles\diskio.o: .\DRIVER\QSPI_FLASH\qspi_flash.h
 .\outfiles\diskio.o: .\DRIVER\SPI_FLASH\spi_flash.h
 .\outfiles\diskio.o: .\DRIVER\SDIO-CARD\sdio_card.h
-.\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 .\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
-.\outfiles\diskio.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

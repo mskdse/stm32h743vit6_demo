@@ -6907,6 +6907,18 @@
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
+    <File>
+      <GroupNumber>42</GroupNumber>
+      <FileNumber>531</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\STM32_USB_Device_Library\Class\CompositeBuilder\Src\usbd_composite_builder.c</PathWithFileName>
+      <FilenameWithoutPath>usbd_composite_builder.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
   </Group>
 
   <Group>
@@ -6917,7 +6929,7 @@
     <RteFlg>0</RteFlg>
     <File>
       <GroupNumber>43</GroupNumber>
-      <FileNumber>531</FileNumber>
+      <FileNumber>532</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -6929,7 +6941,7 @@
     </File>
     <File>
       <GroupNumber>43</GroupNumber>
-      <FileNumber>532</FileNumber>
+      <FileNumber>533</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -6941,13 +6953,25 @@
     </File>
     <File>
       <GroupNumber>43</GroupNumber>
-      <FileNumber>533</FileNumber>
+      <FileNumber>534</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>.\ST_USB_LIB\USBD_APP\usbd_hid_app.c</PathWithFileName>
       <FilenameWithoutPath>usbd_hid_app.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>43</GroupNumber>
+      <FileNumber>535</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\USBD_APP\usbd_composite_app.c</PathWithFileName>
+      <FilenameWithoutPath>usbd_composite_app.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -6961,7 +6985,7 @@
     <RteFlg>0</RteFlg>
     <File>
       <GroupNumber>44</GroupNumber>
-      <FileNumber>534</FileNumber>
+      <FileNumber>536</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -6973,7 +6997,7 @@
     </File>
     <File>
       <GroupNumber>44</GroupNumber>
-      <FileNumber>535</FileNumber>
+      <FileNumber>537</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -6985,7 +7009,7 @@
     </File>
     <File>
       <GroupNumber>44</GroupNumber>
-      <FileNumber>536</FileNumber>
+      <FileNumber>538</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -6997,7 +7021,7 @@
     </File>
     <File>
       <GroupNumber>44</GroupNumber>
-      <FileNumber>537</FileNumber>
+      <FileNumber>539</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7009,7 +7033,7 @@
     </File>
     <File>
       <GroupNumber>44</GroupNumber>
-      <FileNumber>538</FileNumber>
+      <FileNumber>540</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7029,7 +7053,7 @@
     <RteFlg>0</RteFlg>
     <File>
       <GroupNumber>45</GroupNumber>
-      <FileNumber>539</FileNumber>
+      <FileNumber>541</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7041,7 +7065,7 @@
     </File>
     <File>
       <GroupNumber>45</GroupNumber>
-      <FileNumber>540</FileNumber>
+      <FileNumber>542</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7053,7 +7077,7 @@
     </File>
     <File>
       <GroupNumber>45</GroupNumber>
-      <FileNumber>541</FileNumber>
+      <FileNumber>543</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7065,7 +7089,7 @@
     </File>
     <File>
       <GroupNumber>45</GroupNumber>
-      <FileNumber>542</FileNumber>
+      <FileNumber>544</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7077,7 +7101,7 @@
     </File>
     <File>
       <GroupNumber>45</GroupNumber>
-      <FileNumber>543</FileNumber>
+      <FileNumber>545</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7087,17 +7111,77 @@
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
+    <File>
+      <GroupNumber>45</GroupNumber>
+      <FileNumber>546</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid.c</PathWithFileName>
+      <FilenameWithoutPath>usbh_hid.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>45</GroupNumber>
+      <FileNumber>547</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid_keybd.c</PathWithFileName>
+      <FilenameWithoutPath>usbh_hid_keybd.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>45</GroupNumber>
+      <FileNumber>548</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid_mouse.c</PathWithFileName>
+      <FilenameWithoutPath>usbh_hid_mouse.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>45</GroupNumber>
+      <FileNumber>549</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid_parser.c</PathWithFileName>
+      <FilenameWithoutPath>usbh_hid_parser.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>45</GroupNumber>
+      <FileNumber>550</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\STM32_USB_Host_Library\Class\Composite\Src\usbh_composite.c</PathWithFileName>
+      <FilenameWithoutPath>usbh_composite.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
   </Group>
 
   <Group>
     <GroupName>USBH_APP</GroupName>
-    <tvExp>1</tvExp>
+    <tvExp>0</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>
     <RteFlg>0</RteFlg>
     <File>
       <GroupNumber>46</GroupNumber>
-      <FileNumber>544</FileNumber>
+      <FileNumber>551</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -7109,13 +7193,37 @@
     </File>
     <File>
       <GroupNumber>46</GroupNumber>
-      <FileNumber>545</FileNumber>
+      <FileNumber>552</FileNumber>
       <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>.\ST_USB_LIB\USBH_APP\usbh_msc_app.c</PathWithFileName>
       <FilenameWithoutPath>usbh_msc_app.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>46</GroupNumber>
+      <FileNumber>553</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\USBH_APP\usbh_hid_app.c</PathWithFileName>
+      <FilenameWithoutPath>usbh_hid_app.c</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>46</GroupNumber>
+      <FileNumber>554</FileNumber>
+      <FileType>1</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>.\ST_USB_LIB\USBH_APP\usbh_composite_app.c</PathWithFileName>
+      <FilenameWithoutPath>usbh_composite_app.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>

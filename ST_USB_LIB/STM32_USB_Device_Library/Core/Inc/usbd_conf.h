@@ -30,7 +30,9 @@
 /* Exported types ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/
 /* Common Config */
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_COMPOSITE
+#define USBD_MAX_NUM_INTERFACES               4
+#elif USBD_APP_USE_CDC
 #define USBD_MAX_NUM_INTERFACES               2
 #else
 #define USBD_MAX_NUM_INTERFACES               1

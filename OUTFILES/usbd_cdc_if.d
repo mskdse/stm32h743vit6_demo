@@ -112,6 +112,7 @@
 .\outfiles\usbd_cdc_if.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 .\outfiles\usbd_cdc_if.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
 .\outfiles\usbd_cdc_if.o: .\ST_USB_LIB\USBD_APP\USBD_OPTS.h
+.\outfiles\usbd_cdc_if.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h
 .\outfiles\usbd_cdc_if.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 .\outfiles\usbd_cdc_if.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 .\outfiles\usbd_cdc_if.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

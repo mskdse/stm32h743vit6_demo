@@ -25,7 +25,7 @@ EndBSPDependencies */
 
 /* Includes ------------------------------------------------------------------*/
 #include "USBH_OPTS.h"
-#if USBH_APP_USE_MSC
+#if USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE
 #include "usbh_msc_bot.h"
 #include "usbh_msc.h"
 

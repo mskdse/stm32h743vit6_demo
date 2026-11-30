@@ -1,5 +1,5 @@
 #include "USBH_OPTS.h"
-#if USBH_APP_USE_CH340
+#if USBH_APP_USE_CH340 || USBH_APP_USE_COMPOSITE
 #include "usbh_ch340.h"
 #include "usbh_ioreq.h"
 #include "usbh_ctlreq.h"

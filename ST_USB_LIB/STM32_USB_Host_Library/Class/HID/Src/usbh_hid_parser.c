@@ -1,3 +1,5 @@
+#include "USBH_OPTS.h"
+#if USBH_APP_USE_HID || USBH_APP_USE_COMPOSITE
 /**
   ******************************************************************************
   * @file    usbh_hid_parser.c
@@ -234,3 +236,5 @@ uint32_t HID_WriteItem(HID_Report_ItemTypedef *ri, uint32_t value, uint8_t ndx)
   * @}
   */
 
+
+#endif /* USBH_APP_USE_HID */

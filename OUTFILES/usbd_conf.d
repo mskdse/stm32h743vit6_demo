@@ -352,10 +352,15 @@
 .\outfiles\usbd_conf.o: .\DRIVER\WM8978\wm8978.h
 .\outfiles\usbd_conf.o: .\DRIVER\WM8978\audio_wave.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\USBD_APP\USBD_OPTS.h
-.\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\HID\Inc\usbd_hid.h
+.\outfiles\usbd_conf.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h
+.\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\CDC\Inc\usbd_cdc.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_ioreq.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_def.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_conf.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_core.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_ioreq.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h
+.\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc\usbd_msc.h
+.\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc\usbd_msc_bot.h
+.\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc\usbd_msc_scsi.h
+.\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\HID\Inc\usbd_hid.h

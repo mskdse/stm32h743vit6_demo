@@ -1,3 +1,5 @@
+#include "USBH_OPTS.h"
+#if USBH_APP_USE_HID || USBH_APP_USE_COMPOSITE
 /**
   ******************************************************************************
   * @file    usbh_hid_mouse.c
@@ -280,3 +282,5 @@ static USBH_StatusTypeDef USBH_HID_MouseDecode(USBH_HandleTypeDef *phost)
 /**
   * @}
   */
+
+#endif /* USBH_APP_USE_HID */

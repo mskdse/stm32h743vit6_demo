@@ -353,6 +353,3 @@
 .\outfiles\main.o: .\DRIVER\WM8978\audio_wave.h
 .\outfiles\main.o: .\ST_USB_LIB\USBD_APP\USBD_OPTS.h
 .\outfiles\main.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h
-.\outfiles\main.o: .\ST_USB_LIB\USBH_APP\usbh_msc_app.h
-.\outfiles\main.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\errno.h
-.\outfiles\main.o: .\FATFS\diskio.h

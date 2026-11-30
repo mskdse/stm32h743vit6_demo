@@ -1,3 +1,5 @@
+#include "USBH_OPTS.h"
+#if USBH_APP_USE_HID || USBH_APP_USE_COMPOSITE
 /**
   ******************************************************************************
   * @file    usbh_hid_keybd.c
@@ -524,3 +526,5 @@ uint8_t USBH_HID_GetASCIICode(HID_KEYBD_Info_TypeDef *info)
   return output;
 }
 
+
+#endif /* USBH_APP_USE_HID */

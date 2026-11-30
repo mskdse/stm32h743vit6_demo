@@ -1,5 +1,6 @@
 .\outfiles\usbd_hid_app.o: ST_USB_LIB\USBD_APP\usbd_hid_app.c
 .\outfiles\usbd_hid_app.o: ST_USB_LIB\USBD_APP\USBD_OPTS.h
+.\outfiles\usbd_hid_app.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h
 .\outfiles\usbd_hid_app.o: ST_USB_LIB\USBD_APP\usbd_hid_app.h
 .\outfiles\usbd_hid_app.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 .\outfiles\usbd_hid_app.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_core.h

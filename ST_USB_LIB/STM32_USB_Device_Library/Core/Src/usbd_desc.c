@@ -25,7 +25,16 @@
 /* Private define ------------------------------------------------------------ */
 #include "USBD_OPTS.h"
 #define USBD_VID                      0x0483
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_COMPOSITE
+#define USBD_PID                      0x5741
+#define USBD_MANUFACTURER_STRING      "STMicroelectronics"
+#define USBD_PRODUCT_HS_STRING        "STM32 CDC MSC HID HS"
+#define USBD_PRODUCT_FS_STRING        "STM32 CDC MSC HID FS"
+#define USBD_CONFIGURATION_HS_STRING  "Composite Config"
+#define USBD_INTERFACE_HS_STRING      "Composite Interface"
+#define USBD_CONFIGURATION_FS_STRING  "Composite Config"
+#define USBD_INTERFACE_FS_STRING      "Composite Interface"
+#elif USBD_APP_USE_CDC
 #define USBD_PID                      0x5740
 #define USBD_MANUFACTURER_STRING      "STMicroelectronics"
 #define USBD_PRODUCT_HS_STRING        "STM32 Virtual ComPort in HS Mode"
@@ -71,7 +80,9 @@ uint8_t *USBD_VCP_InterfaceStrDescriptor(USBD_SpeedTypeDef speed,
                                          uint16_t * length);
 
 /* Private variables --------------------------------------------------------- */
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_COMPOSITE
+USBD_DescriptorsTypeDef Composite_Desc = {
+#elif USBD_APP_USE_CDC
 USBD_DescriptorsTypeDef VCP_Desc = {
 #elif USBD_APP_USE_MSC
 USBD_DescriptorsTypeDef MSC_Desc = {
@@ -96,7 +107,11 @@ __ALIGN_BEGIN uint8_t USBD_DeviceDesc[USB_LEN_DEV_DESC] __ALIGN_END = {
   USB_DESC_TYPE_DEVICE,         /* bDescriptorType */
   0x00,                         /* bcdUSB */
   0x02,
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_COMPOSITE
+  0xEF,                         /* bDeviceClass: IAD composite */
+  0x02,                         /* bDeviceSubClass */
+  0x01,                         /* bDeviceProtocol */
+#elif USBD_APP_USE_CDC
   0x02,                         /* bDeviceClass */
   0x02,                         /* bDeviceSubClass */
   0x00,                         /* bDeviceProtocol */

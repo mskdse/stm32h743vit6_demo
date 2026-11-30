@@ -19,7 +19,12 @@
 /* Includes ------------------------------------------------------------------ */
 #include "main.h"
 #include "USBD_OPTS.h"
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_COMPOSITE
+#include "usbd_cdc.h"
+#include "usbd_msc.h"
+#include "usbd_msc_bot.h"
+#include "usbd_hid.h"
+#elif USBD_APP_USE_CDC
 #include "usbd_cdc.h"
 #elif USBD_APP_USE_MSC
 #include "usbd_msc.h"
@@ -80,7 +85,7 @@ void HAL_PCD_MspInit(PCD_HandleTypeDef * hpcd)
     __HAL_RCC_USB2_OTG_FS_ULPI_CLK_SLEEP_DISABLE();
 
     /* Set USBFS Interrupt to the lowest priority */
-    #if USBD_APP_USE_MSC
+    #if USBD_APP_USE_MSC || USBD_APP_USE_COMPOSITE
     /* SPI1/DMA priorities 10-12 must preempt MSC storage callbacks. */
     HAL_NVIC_SetPriority(OTG_FS_IRQn, 13, 0);
 #else
@@ -350,8 +355,12 @@ USBD_StatusTypeDef USBD_LL_Init(USBD_HandleTypeDef * pdev)
   HAL_PCDEx_SetRxFiFo(&hpcd, 0x80);
   HAL_PCDEx_SetTxFiFo(&hpcd, 0, 0x40);
   HAL_PCDEx_SetTxFiFo(&hpcd, 1, 0x40);
-#if USBD_APP_USE_CDC
+#if USBD_APP_USE_CDC || USBD_APP_USE_COMPOSITE
   HAL_PCDEx_SetTxFiFo(&hpcd, 2, 0x10);
+#endif
+#if USBD_APP_USE_COMPOSITE
+  HAL_PCDEx_SetTxFiFo(&hpcd, 3, 0x40);
+  HAL_PCDEx_SetTxFiFo(&hpcd, 4, 0x10);
 #endif
 
 #endif
@@ -574,9 +583,16 @@ uint32_t USBD_LL_GetRxDataSize(USBD_HandleTypeDef * pdev, uint8_t ep_addr)
   * @param  size: Size of allocated memory
   * @retval None
   */
-#if USBD_APP_USE_CDC
-__attribute__((section(".RAM_D1"), aligned(4)))
-static uint32_t mem[(sizeof(USBD_CDC_HandleTypeDef)/4)+1];
+#if USBD_APP_USE_COMPOSITE
+typedef union {
+  USBD_CDC_HandleTypeDef cdc;
+  USBD_MSC_BOT_HandleTypeDef msc;
+  USBD_HID_HandleTypeDef hid;
+} USBD_CompositeMemory;
+__attribute__((section(".RAM_D1"), aligned(4))) static USBD_CompositeMemory mem[3];
+static uint8_t mem_used[3];
+#elif USBD_APP_USE_CDC
+__attribute__((section(".RAM_D1"), aligned(4))) static uint32_t mem[(sizeof(USBD_CDC_HandleTypeDef)/4)+1];
 #elif USBD_APP_USE_MSC
 __attribute__((section(".RAM_D1"), aligned(4))) static uint32_t mem[(sizeof(USBD_MSC_BOT_HandleTypeDef)/4)+1];
 #else
@@ -584,7 +600,15 @@ __attribute__((section(".RAM_D1"), aligned(4))) static uint32_t mem[(sizeof(USBD
 #endif
 void *USBD_static_malloc(uint32_t size)
 {
+#if USBD_APP_USE_COMPOSITE
+  uint32_t i;
+  if (size > sizeof(mem[0])) return NULL;
+  for (i = 0U; i < 3U; ++i)
+    if (mem_used[i] == 0U) { mem_used[i] = 1U; return &mem[i]; }
+  return NULL;
+#else
   return mem;
+#endif
 }
 
 /**
@@ -594,7 +618,11 @@ void *USBD_static_malloc(uint32_t size)
   */
 void USBD_static_free(void *p)
 {
-
+#if USBD_APP_USE_COMPOSITE
+  uint32_t i;
+  for (i = 0U; i < 3U; ++i)
+    if (p == &mem[i]) { mem_used[i] = 0U; break; }
+#endif
 }
 
 

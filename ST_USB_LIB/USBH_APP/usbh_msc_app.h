@@ -5,6 +5,11 @@
 #include <errno.h>
 #include "ff.h"
 #include "diskio.h"
+#include "usbh_core.h"
+
+/* 复合主机内部：绑定共享主机句柄，并转发插拔事件。 */
+void USBH_MSC_APP_AttachHost(USBH_HandleTypeDef *phost);
+void USBH_MSC_APP_HostEvent(USBH_HandleTypeDef *phost, uint8_t event);
 
 #ifndef EBADF
 #define EBADF 9
@@ -45,11 +50,29 @@
 #define USBH_MSC_SEEK_CUR 1
 #define USBH_MSC_SEEK_END 2
 
+/* 串口 Shell 命令。COUNT 是有效命令数量，INVALID 不计入数量。 */
+typedef enum
+{
+  USBH_MSC_SHELL_CMD_LS = 0,    /* ls：列出当前目录。 */
+  USBH_MSC_SHELL_CMD_PWD,       /* pwd：显示当前路径。 */
+  USBH_MSC_SHELL_CMD_STATUS,    /* status：显示 USB 主机及挂载状态。 */
+  USBH_MSC_SHELL_CMD_CD,        /* cd 路径：进入目录。 */
+  USBH_MSC_SHELL_CMD_CAT,       /* cat 文件：读取文件内容。 */
+  USBH_MSC_SHELL_CMD_RM,        /* rm 路径：删除文件或空目录。 */
+  USBH_MSC_SHELL_CMD_MKDIR,     /* mkdir 目录：创建目录。 */
+  USBH_MSC_SHELL_CMD_ECHO,      /* echo 内容 > 文件：写入文件。 */
+  USBH_MSC_SHELL_CMD_TOUCH,     /* touch 文件：创建空文件；已有文件内容和时间戳不变。 */
+  USBH_MSC_SHELL_CMD_HELP,      /* help：列出所有命令。 */
+  USBH_MSC_SHELL_CMD_COUNT,     /* 有效命令数量，当前为 10。 */
+  USBH_MSC_SHELL_CMD_INVALID = 0xff
+} USBH_MSC_ShellCommand;
+
 /* 功能：初始化 USB 主机和 MSC 类。调用方法：调度器启动后调用一次。返回：0 成功，-1 失败。 */
 int USBH_MSC_APP_Init(void);
 /* 功能：推进主机枚举并尝试挂载 U 盘。调用方法：主循环持续调用。 */
 void USBH_MSC_APP_Process(void);
-/* 功能：处理串口 1 输入的 shell 命令。调用方法：主循环持续调用。 */
+/* 功能：处理串口 1 输入的 shell 命令。
+ * 调用方法：主循环持续调用；未挂载时可用 status、pwd、help，其余命令见 USBH_MSC_ShellCommand。 */
 void USBH_MSC_APP_ShellProcess(void);
 /* 功能：判断 U 盘文件系统是否已挂载。返回：1 已挂载，0 未挂载。 */
 int USBH_MSC_APP_IsMounted(void);

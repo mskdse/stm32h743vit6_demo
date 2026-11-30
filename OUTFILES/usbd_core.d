@@ -109,6 +109,7 @@
 .\outfiles\usbd_core.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 .\outfiles\usbd_core.o: .\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
 .\outfiles\usbd_core.o: .\ST_USB_LIB\USBD_APP\USBD_OPTS.h
+.\outfiles\usbd_core.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h
 .\outfiles\usbd_core.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 .\outfiles\usbd_core.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 .\outfiles\usbd_core.o: F:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
@@ -116,3 +117,9 @@
 .\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_ioreq.h
 .\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_core.h
 .\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_ctlreq.h
+.\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\CompositeBuilder\Inc\usbd_composite_builder.h
+.\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\HID\Inc\usbd_hid.h
+.\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc\usbd_msc.h
+.\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc\usbd_msc_bot.h
+.\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc\usbd_msc_scsi.h
+.\outfiles\usbd_core.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\CDC\Inc\usbd_cdc.h

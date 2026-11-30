@@ -1,5 +1,5 @@
 #include "USBD_OPTS.h"
-#if USBD_APP_USE_MSC
+#if USBD_APP_USE_MSC || USBD_APP_USE_COMPOSITE
 
 #include "usbd_msc_app.h"
 #include "usbd_core.h"
@@ -10,13 +10,18 @@
 #include "stm32h7xx_hal.h"
 #include <string.h>
 
+#if USBD_APP_USE_MSC
 __attribute__((section(".RAM_D1"), aligned(4))) USBD_HandleTypeDef USBD_Device;
+#else
+extern USBD_HandleTypeDef USBD_Device;
+#endif
 extern PCD_HandleTypeDef hpcd;
 
 /* 功能：配置 USB 使用的 PLL3 时钟。
  * 调用方法：由 USBD_MSC_APP_Init 在设备启动前调用。
  * 参数 - 无。
  * 返回：配置成功为 0，失败为 -1。 */
+#if USBD_APP_USE_MSC
 static int usb_clock_init(void)
 {
   RCC_PeriphCLKInitTypeDef clock = {0};
@@ -58,7 +63,10 @@ int USBD_MSC_APP_Init(void)
  * 调用方法：main.c 中统一调用一次；等同于 USBD_MSC_APP_Init。
  * 参数 - 无。
  * 返回：成功为 0，失败为 -1。 */
+#if USBD_APP_ENABLE
 int USBD_APP_Init(void) { return USBD_MSC_APP_Init(); }
+#endif
+#endif /* USBD_APP_USE_MSC */
 
 /* 功能：查询 MSC 是否已被主机配置。
  * 调用方法：需要判断枚举状态时调用；此结果不表示磁盘内容可访问。

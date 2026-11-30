@@ -1,3 +1,5 @@
+#include "USBH_OPTS.h"
+#if USBH_APP_USE_HID || USBH_APP_USE_COMPOSITE
 /**
   ******************************************************************************
   * @file    usbh_hid.c
@@ -102,7 +104,7 @@ static USBH_StatusTypeDef USBH_HID_InterfaceDeInit(USBH_HandleTypeDef *phost);
 static USBH_StatusTypeDef USBH_HID_ClassRequest(USBH_HandleTypeDef *phost);
 static USBH_StatusTypeDef USBH_HID_Process(USBH_HandleTypeDef *phost);
 static USBH_StatusTypeDef USBH_HID_SOFProcess(USBH_HandleTypeDef *phost);
-static void USBH_HID_ParseHIDDesc(HID_DescTypeDef *desc, uint8_t *buf);
+static void USBH_HID_ParseHIDDesc(HID_DescTypeDef *desc, USBH_HandleTypeDef *phost);
 
 extern USBH_StatusTypeDef USBH_HID_MouseInit(USBH_HandleTypeDef *phost);
 extern USBH_StatusTypeDef USBH_HID_KeybdInit(USBH_HandleTypeDef *phost);
@@ -292,7 +294,7 @@ static USBH_StatusTypeDef USBH_HID_ClassRequest(USBH_HandleTypeDef *phost)
     case USBH_HID_REQ_INIT:
     case USBH_HID_REQ_GET_HID_DESC:
 
-      USBH_HID_ParseHIDDesc(&HID_Handle->HID_Desc, phost->device.CfgDesc_Raw);
+      USBH_HID_ParseHIDDesc(&HID_Handle->HID_Desc, phost);
 
       HID_Handle->ctl_state = USBH_HID_REQ_GET_REPORT_DESC;
 
@@ -338,7 +340,7 @@ static USBH_StatusTypeDef USBH_HID_ClassRequest(USBH_HandleTypeDef *phost)
 
     case USBH_HID_REQ_SET_PROTOCOL:
       /* set protocol */
-      classReqStatus = USBH_HID_SetProtocol(phost, 0U);
+      classReqStatus = USBH_HID_SetProtocol(phost, (USBH_HID_GetDeviceType(phost) == HID_KEYBOARD) ? 1U : 0U);
       if (classReqStatus == USBH_OK)
       {
         HID_Handle->ctl_state = USBH_HID_REQ_IDLE;
@@ -531,11 +533,12 @@ USBH_StatusTypeDef USBH_HID_GetHIDReportDescriptor(USBH_HandleTypeDef *phost,
     return USBH_NOT_SUPPORTED;
   }
 
-  status = USBH_GetDescriptor(phost,
-                              USB_REQ_RECIPIENT_INTERFACE | USB_REQ_TYPE_STANDARD,
-                              USB_DESC_HID_REPORT,
-                              phost->device.Data,
-                              length);
+  phost->Control.setup.b.bmRequestType = USB_D2H | USB_REQ_RECIPIENT_INTERFACE | USB_REQ_TYPE_STANDARD;
+  phost->Control.setup.b.bRequest = USB_REQ_GET_DESCRIPTOR;
+  phost->Control.setup.b.wValue.w = USB_DESC_HID_REPORT;
+  phost->Control.setup.b.wIndex.w = phost->device.CfgDesc.Itf_Desc[phost->device.current_interface].bInterfaceNumber;
+  phost->Control.setup.b.wLength.w = length;
+  status = USBH_CtlReq(phost, phost->device.Data, length);
 
   /* HID report descriptor is available in phost->device.Data.
   In case of USB Boot Mode devices for In report handling ,
@@ -595,7 +598,7 @@ USBH_StatusTypeDef USBH_HID_SetIdle(USBH_HandleTypeDef *phost,
   phost->Control.setup.b.bRequest = USB_HID_SET_IDLE;
   phost->Control.setup.b.wValue.w = (uint16_t)(((uint32_t)duration << 8U) | (uint32_t)reportId);
 
-  phost->Control.setup.b.wIndex.w = 0U;
+  phost->Control.setup.b.wIndex.w = phost->device.CfgDesc.Itf_Desc[phost->device.current_interface].bInterfaceNumber;
   phost->Control.setup.b.wLength.w = 0U;
 
   return USBH_CtlReq(phost, NULL, 0U);
@@ -626,7 +629,7 @@ USBH_StatusTypeDef USBH_HID_SetReport(USBH_HandleTypeDef *phost,
   phost->Control.setup.b.bRequest = USB_HID_SET_REPORT;
   phost->Control.setup.b.wValue.w = (uint16_t)(((uint32_t)reportType << 8U) | (uint32_t)reportId);
 
-  phost->Control.setup.b.wIndex.w = 0U;
+  phost->Control.setup.b.wIndex.w = phost->device.CfgDesc.Itf_Desc[phost->device.current_interface].bInterfaceNumber;
   phost->Control.setup.b.wLength.w = reportLen;
 
   return USBH_CtlReq(phost, reportBuff, (uint16_t)reportLen);
@@ -657,7 +660,7 @@ USBH_StatusTypeDef USBH_HID_GetReport(USBH_HandleTypeDef *phost,
   phost->Control.setup.b.bRequest = USB_HID_GET_REPORT;
   phost->Control.setup.b.wValue.w = (uint16_t)(((uint32_t)reportType << 8U) | (uint32_t)reportId);
 
-  phost->Control.setup.b.wIndex.w = 0U;
+  phost->Control.setup.b.wIndex.w = phost->device.CfgDesc.Itf_Desc[phost->device.current_interface].bInterfaceNumber;
   phost->Control.setup.b.wLength.w = reportLen;
 
   return USBH_CtlReq(phost, reportBuff, (uint16_t)reportLen);
@@ -686,7 +689,7 @@ USBH_StatusTypeDef USBH_HID_SetProtocol(USBH_HandleTypeDef *phost,
     phost->Control.setup.b.wValue.w = 1U;
   }
 
-  phost->Control.setup.b.wIndex.w = 0U;
+  phost->Control.setup.b.wIndex.w = phost->device.CfgDesc.Itf_Desc[phost->device.current_interface].bInterfaceNumber;
   phost->Control.setup.b.wLength.w = 0U;
 
   return USBH_CtlReq(phost, NULL, 0U);
@@ -700,34 +703,36 @@ USBH_StatusTypeDef USBH_HID_SetProtocol(USBH_HandleTypeDef *phost,
   * @param  buf: Buffer where the source descriptor is available
   * @retval None
   */
-static void USBH_HID_ParseHIDDesc(HID_DescTypeDef *desc, uint8_t *buf)
+static void USBH_HID_ParseHIDDesc(HID_DescTypeDef *desc, USBH_HandleTypeDef *phost)
 {
-  USBH_DescHeader_t *pdesc = (USBH_DescHeader_t *)buf;
-  uint16_t CfgDescLen;
-  uint16_t ptr;
+  const uint8_t *buf = phost->device.CfgDesc_Raw;
+  uint16_t total = LE16(buf + 2U);
+  uint16_t pos = USB_LEN_CFG_DESC;
+  uint8_t interface_number = phost->device.CfgDesc.Itf_Desc[phost->device.current_interface].bInterfaceNumber;
+  uint8_t selected = 0U;
 
-  CfgDescLen = LE16(buf + 2U);
-
-  if (CfgDescLen > USB_CONFIGURATION_DESC_SIZE)
+  if (total > sizeof(phost->device.CfgDesc_Raw)) total = sizeof(phost->device.CfgDesc_Raw);
+  while ((pos + 2U) <= total)
   {
-    ptr = USB_LEN_CFG_DESC;
-
-    while (ptr < CfgDescLen)
+    uint8_t len = buf[pos];
+    uint8_t type = buf[pos + 1U];
+    if ((len < 2U) || ((uint16_t)(pos + len) > total)) break;
+    if ((type == USB_DESC_TYPE_INTERFACE) && (len >= 9U))
     {
-      pdesc = USBH_GetNextDesc((uint8_t *)pdesc, &ptr);
-
-      if (pdesc->bDescriptorType == USB_DESC_TYPE_HID)
-      {
-        desc->bLength = *(uint8_t *)((uint8_t *)pdesc + 0U);
-        desc->bDescriptorType = *(uint8_t *)((uint8_t *)pdesc + 1U);
-        desc->bcdHID = LE16((uint8_t *)pdesc + 2U);
-        desc->bCountryCode = *(uint8_t *)((uint8_t *)pdesc + 4U);
-        desc->bNumDescriptors = *(uint8_t *)((uint8_t *)pdesc + 5U);
-        desc->bReportDescriptorType = *(uint8_t *)((uint8_t *)pdesc + 6U);
-        desc->wItemLength = LE16((uint8_t *)pdesc + 7U);
-        break;
-      }
+      selected = (buf[pos + 2U] == interface_number) ? 1U : 0U;
     }
+    else if ((type == USB_DESC_TYPE_HID) && (len >= 9U) && (selected != 0U))
+    {
+      desc->bLength = len;
+      desc->bDescriptorType = type;
+      desc->bcdHID = LE16(buf + pos + 2U);
+      desc->bCountryCode = buf[pos + 4U];
+      desc->bNumDescriptors = buf[pos + 5U];
+      desc->bReportDescriptorType = buf[pos + 6U];
+      desc->wItemLength = LE16(buf + pos + 7U);
+      break;
+    }
+    pos = (uint16_t)(pos + len);
   }
 }
 
@@ -922,3 +927,5 @@ __weak void USBH_HID_EventCallback(USBH_HandleTypeDef *phost)
   * @}
   */
 
+
+#endif /* USBH_APP_USE_HID */

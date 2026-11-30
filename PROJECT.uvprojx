@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>STM32H743xx,USE_HAL_DRIVER,USE_FULL_LL_DRIVER,DEBUG=1,USE_USB_FS</Define>
               <Undefine></Undefine>
-              <IncludePath>.\USER;.\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc;.\STM32Cube_FW_H7_V1.12.0\Drivers\CMSIS\Include;.\STM32Cube_FW_H7_V1.12.0\Drivers\CMSIS\Device\ST\STM32H7xx\Include;.\DRIVER;.\DRIVER\DRIVER_LED;.\DRIVER\DRIVER_KEY;.\SEGGER_RTT\Config;.\SEGGER_RTT\RTT;.\CIRCULAR_BUFFER\src;.\CIRCULAR_BUFFER\port;.\MEM_MANGE;.\DRIVER\BASE_TIMER6;.\DRIVER\PWM_TIMER2;.\DRIVER\PWM_IN_TIMER5;.\DRIVER\DRIVER_EEPROM;.\DRIVER\PWM_TIMER1;.\DRIVER\QSPI_FLASH;.\FATFS;.\DRIVER\LPTIMER;.\DRIVER\FMC_LCD;.\LVGL;.\LVGL\src;.\LVGL\examples\porting;.\LVGL\demos;.\LVGL\demos\benchmark;.\DRIVER\BDMAMUX_PWM;.\DRIVER\DMA1MUX_PWM;.\DRIVER\USART1_DMA;.\DRIVER\SPI_FLASH;.\DRIVER\CAN12_FD;.\CAN_OPEN_NODE;.\CAN_OPEN_NODE\301;.\CAN_OPEN_NODE\STM32H7_PORT;.\CAN_OPEN_NODE\storage;.\DRIVER\SDIO-CARD;.\DRIVER\LTDC_LCD;.\DRIVER\OV2640;.\DRIVER\DAC_CH12;.\TJpegDec;.\TJpegDec\src;.\DRIVER\ADC12_CONV;.\AVILIB;.\FreeRTOS\Source\include;.\FreeRTOS\Source\portable\RVDS\ARM_CM7\r0p1;.\LWIP2.2.1\src\include;.\LWIP2.2.1\STM32H7_PORT;.\LWIP2.2.1\STM32H7_PORT\arch;.\LWIP2.2.1\STM32H7_PORT_APP;.\LWIP2.2.1\STM32H7_APP;.\EtherNet_IP\source\src;.\EtherNet_IP\source\src\cip;.\EtherNet_IP\source\src\enet_encap;.\EtherNet_IP\source\src\utils;.\EtherNet_IP\source\src\ports;.\EtherNet_IP\source\src\ports\STM32;.\EtherNet_IP\source\src\ports\STM32\sample_application;.\DRIVER\WM8978;.\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc;.\ST_USB_LIB\STM32_USB_Device_Library\Class\CDC\Inc;.\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc;.\ST_USB_LIB\STM32_USB_Device_Library\Class\HID\Inc;.\ST_USB_LIB\USBD_APP;.\ST_USB_LIB\USBH_APP;.\ST_USB_LIB\STM32_USB_Host_Library\Class\CDC\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Class\CH340\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Class\MSC\Inc</IncludePath>
+              <IncludePath>.\USER;.\STM32Cube_FW_H7_V1.12.0\Drivers\STM32H7xx_HAL_Driver\Inc;.\STM32Cube_FW_H7_V1.12.0\Drivers\CMSIS\Include;.\STM32Cube_FW_H7_V1.12.0\Drivers\CMSIS\Device\ST\STM32H7xx\Include;.\DRIVER;.\DRIVER\DRIVER_LED;.\DRIVER\DRIVER_KEY;.\SEGGER_RTT\Config;.\SEGGER_RTT\RTT;.\CIRCULAR_BUFFER\src;.\CIRCULAR_BUFFER\port;.\MEM_MANGE;.\DRIVER\BASE_TIMER6;.\DRIVER\PWM_TIMER2;.\DRIVER\PWM_IN_TIMER5;.\DRIVER\DRIVER_EEPROM;.\DRIVER\PWM_TIMER1;.\DRIVER\QSPI_FLASH;.\FATFS;.\DRIVER\LPTIMER;.\DRIVER\FMC_LCD;.\LVGL;.\LVGL\src;.\LVGL\examples\porting;.\LVGL\demos;.\LVGL\demos\benchmark;.\DRIVER\BDMAMUX_PWM;.\DRIVER\DMA1MUX_PWM;.\DRIVER\USART1_DMA;.\DRIVER\SPI_FLASH;.\DRIVER\CAN12_FD;.\CAN_OPEN_NODE;.\CAN_OPEN_NODE\301;.\CAN_OPEN_NODE\STM32H7_PORT;.\CAN_OPEN_NODE\storage;.\DRIVER\SDIO-CARD;.\DRIVER\LTDC_LCD;.\DRIVER\OV2640;.\DRIVER\DAC_CH12;.\TJpegDec;.\TJpegDec\src;.\DRIVER\ADC12_CONV;.\AVILIB;.\FreeRTOS\Source\include;.\FreeRTOS\Source\portable\RVDS\ARM_CM7\r0p1;.\LWIP2.2.1\src\include;.\LWIP2.2.1\STM32H7_PORT;.\LWIP2.2.1\STM32H7_PORT\arch;.\LWIP2.2.1\STM32H7_PORT_APP;.\LWIP2.2.1\STM32H7_APP;.\EtherNet_IP\source\src;.\EtherNet_IP\source\src\cip;.\EtherNet_IP\source\src\enet_encap;.\EtherNet_IP\source\src\utils;.\EtherNet_IP\source\src\ports;.\EtherNet_IP\source\src\ports\STM32;.\EtherNet_IP\source\src\ports\STM32\sample_application;.\DRIVER\WM8978;.\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Core\Inc;.\ST_USB_LIB\STM32_USB_Device_Library\Class\CDC\Inc;.\ST_USB_LIB\STM32_USB_Device_Library\Class\MSC\Inc;.\ST_USB_LIB\STM32_USB_Device_Library\Class\HID\Inc;.\ST_USB_LIB\STM32_USB_Device_Library\Class\CompositeBuilder\Inc;.\ST_USB_LIB\USBD_APP;.\ST_USB_LIB\USBH_APP;.\ST_USB_LIB\STM32_USB_Host_Library\Class\CDC\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Class\CH340\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Class\MSC\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Inc;.\ST_USB_LIB\STM32_USB_Host_Library\Class\Composite\Inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -4423,6 +4423,11 @@
               <FileType>1</FileType>
               <FilePath>.\ST_USB_LIB\STM32_USB_Device_Library\Class\HID\Src\usbd_hid.c</FilePath>
             </File>
+            <File>
+              <FileName>usbd_composite_builder.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\STM32_USB_Device_Library\Class\CompositeBuilder\Src\usbd_composite_builder.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -4442,6 +4447,11 @@
               <FileName>usbd_hid_app.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\ST_USB_LIB\USBD_APP\usbd_hid_app.c</FilePath>
+            </File>
+            <File>
+              <FileName>usbd_composite_app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\USBD_APP\usbd_composite_app.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -4503,6 +4513,31 @@
               <FileType>1</FileType>
               <FilePath>.\ST_USB_LIB\STM32_USB_Host_Library\Class\MSC\Src\usbh_msc_scsi.c</FilePath>
             </File>
+            <File>
+              <FileName>usbh_hid.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid.c</FilePath>
+            </File>
+            <File>
+              <FileName>usbh_hid_keybd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid_keybd.c</FilePath>
+            </File>
+            <File>
+              <FileName>usbh_hid_mouse.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid_mouse.c</FilePath>
+            </File>
+            <File>
+              <FileName>usbh_hid_parser.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\STM32_USB_Host_Library\Class\HID\Src\usbh_hid_parser.c</FilePath>
+            </File>
+            <File>
+              <FileName>usbh_composite.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\STM32_USB_Host_Library\Class\Composite\Src\usbh_composite.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -4517,6 +4552,16 @@
               <FileName>usbh_msc_app.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\ST_USB_LIB\USBH_APP\usbh_msc_app.c</FilePath>
+            </File>
+            <File>
+              <FileName>usbh_hid_app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\USBH_APP\usbh_hid_app.c</FilePath>
+            </File>
+            <File>
+              <FileName>usbh_composite_app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\ST_USB_LIB\USBH_APP\usbh_composite_app.c</FilePath>
             </File>
           </Files>
         </Group>

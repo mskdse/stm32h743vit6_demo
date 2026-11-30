@@ -9,7 +9,7 @@
 #include "ff.h"			/* Basic definitions of FatFs */
 #include "diskio.h"
 #include "USBH_OPTS.h"
-#if USBH_APP_USE_MSC
+#if USBH_APP_ENABLE && (USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE)
 #include "usbh_msc_app.h"
 #endif		/* Declarations FatFs MAI */
 
@@ -45,7 +45,7 @@ DSTATUS disk_status (
 
 	switch (pdrv) 
  {
-#if USBH_APP_USE_MSC
+#if USBH_APP_ENABLE && (USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE)
 		case DEV_USB_MSC: return USBH_MSC_APP_DiskStatus();
 #endif
 		case DEV_SPI_FLASH :
@@ -80,7 +80,7 @@ DSTATUS disk_initialize (
 
 	switch (pdrv) 
  {
-#if USBH_APP_USE_MSC
+#if USBH_APP_ENABLE && (USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE)
 		case DEV_USB_MSC: return USBH_MSC_APP_DiskStatus();
 #endif
 		case DEV_SPI_FLASH :
@@ -113,7 +113,7 @@ DRESULT disk_read (
 {
 	switch (pdrv) 
  {
-#if USBH_APP_USE_MSC
+#if USBH_APP_ENABLE && (USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE)
 		case DEV_USB_MSC: return USBH_MSC_APP_DiskRead(buff, sector, count);
 #endif
 		case DEV_SPI_FLASH :
@@ -161,7 +161,7 @@ DRESULT disk_write (
 {
 	switch (pdrv) 
  {
-#if USBH_APP_USE_MSC
+#if USBH_APP_ENABLE && (USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE)
 		case DEV_USB_MSC: return USBH_MSC_APP_DiskWrite(buff, sector, count);
 #endif
 		case DEV_SPI_FLASH :
@@ -210,7 +210,7 @@ DRESULT disk_ioctl (
 	HAL_SD_CardInfoTypeDef sd_info;
 	switch (pdrv) 
 	{
-#if USBH_APP_USE_MSC
+#if USBH_APP_ENABLE && (USBH_APP_USE_MSC || USBH_APP_USE_COMPOSITE)
 		case DEV_USB_MSC: return USBH_MSC_APP_DiskIoctl(cmd, buff);
 #endif
 		case DEV_SPI_FLASH :
