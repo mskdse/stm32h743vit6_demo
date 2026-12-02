@@ -33,7 +33,7 @@ static void FREERTOS_MAIN_TASK(void * pvParameters)
     LWIP_2_2_1_INIT(&EnterNetIf);
 	
 /* 是否运行EtherNet/IP协议栈，该协议栈为应用层协议，必须要有LWIP这种TCP/IP协议栈做为底层支持 */
-#if (USE_ETHERNET_IP_RUN
+#if USE_ETHERNET_IP_RUN
 	opener_init(&EnterNetIf);//初始化EtherNet/IP协议栈 
 #endif
 	
@@ -43,27 +43,6 @@ static void FREERTOS_MAIN_TASK(void * pvParameters)
 	SEGGER_RTT_printf(0,"APP_TASK_RUN......\r\n");
   for(;;)
 	{
-		{
-			#if USE_BORAD_RUN
-				static uint8_t keycnt=0;
-				drvp_led_prc_1ms();
-				if(++keycnt>=10)
-				{
-					keycnt=0;
-					drvp_key_prc_10ms();
-				}
-			#endif
-				
-			#if USE_CAN_OPEN_RUN
-				bx_can12_open_app_prc_1ms();
-			#endif
-				
-			#if USE_LVGL_RUN
-				lv_tick_inc(1);
-			#endif
-			
-			vTaskDelay(1);//非实时任务，软件定时器都不需要，直接在这延时就行
-		}
 		{
 			#if USE_CAN_OPEN_RUN
 					bx_can12_open_app_prc();
@@ -86,6 +65,8 @@ static void FREERTOS_MAIN_TASK(void * pvParameters)
       sdio_sd_card_prc_200ms();
 
 	  }
+		
+		vTaskDelay(1);
 	}
 }
 
@@ -118,6 +99,11 @@ int main(void)
 	
 	sram_d2_init();//初始化D2域的SRAM2的最后的20KB的内存管理，用于我们动态使用	
   usart1_dma_init(115200);//串口初始化
+	
+#if USE_COREMARK_RUN
+  coremark_run();//运行COREMARK跑分程序
+#endif
+
   drvp_fmc_lcd_init();//初始化lcd
 	drvp_fmc_lcd_set_axis_scan(0,1,1,0,0);//设置LCD的坐标轴适配开发板以及显存扫描方向
 //  ltdc_lcd_init();//LTDC的LCD初始化
@@ -414,5 +400,26 @@ extern void xPortSysTickHandler(void);
 __attribute__((section(".ITCM_CODE"), used))void SysTick_Handler(void)
 {
 	HAL_IncTick();
+	
+	{
+	#if USE_BORAD_RUN
+		static uint8_t keycnt=0;
+		drvp_led_prc_1ms();
+		if(++keycnt>=10)
+		{
+			keycnt=0;
+			drvp_key_prc_10ms();
+		}
+	#endif
+		
+	#if USE_CAN_OPEN_RUN
+		bx_can12_open_app_prc_1ms();
+	#endif
+		
+	#if USE_LVGL_RUN
+		lv_tick_inc(1);
+	#endif
+   }
+		
 	if(RTOS_START_SCH_FLAG) xPortSysTickHandler();
 }

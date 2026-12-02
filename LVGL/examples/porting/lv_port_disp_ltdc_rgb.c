@@ -2,7 +2,7 @@
  * @file lv_port_disp.c
  */
 
-#if 1
+#if 0
 
 /*********************
  *      INCLUDES

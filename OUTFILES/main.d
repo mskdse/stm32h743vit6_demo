@@ -353,3 +353,4 @@
 .\outfiles\main.o: .\DRIVER\WM8978\audio_wave.h
 .\outfiles\main.o: .\ST_USB_LIB\USBD_APP\USBD_OPTS.h
 .\outfiles\main.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h
+.\outfiles\main.o: .\COREMARK\coremark_app.h

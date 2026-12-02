@@ -353,6 +353,7 @@
 .\outfiles\usbd_conf.o: .\DRIVER\WM8978\audio_wave.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\USBD_APP\USBD_OPTS.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\USBH_APP\USBH_OPTS.h
+.\outfiles\usbd_conf.o: .\COREMARK\coremark_app.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Class\CDC\Inc\usbd_cdc.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_ioreq.h
 .\outfiles\usbd_conf.o: .\ST_USB_LIB\STM32_USB_Device_Library\Core\Inc\usbd_def.h

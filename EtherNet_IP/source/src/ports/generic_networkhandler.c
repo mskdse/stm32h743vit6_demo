@@ -125,6 +125,13 @@ EipStatus NetworkHandlerInitialize(void) {
     return kEipStatusError;
   }
 
+  /* Initialization may be retried after a link change. A failed bind or
+   * setsockopt must not leave sockets behind for the next attempt. */
+  g_network_status.tcp_listener = kEipInvalidSocket;
+  g_network_status.udp_unicast_listener = kEipInvalidSocket;
+  g_network_status.udp_global_broadcast_listener = kEipInvalidSocket;
+  g_network_status.udp_io_messaging = kEipInvalidSocket;
+
   SocketTimerArrayInitialize(g_timestamps, OPENER_NUMBER_OF_SUPPORTED_SESSIONS);
   /* Activate the current DSCP values to become the used set of values. */
   CipQosUpdateUsedSetQosValues();
@@ -151,7 +158,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   int set_socket_option_value = 1; //Represents true for used set socket options
@@ -161,13 +168,13 @@ EipStatus NetworkHandlerInitialize(void) {
                  sizeof(set_socket_option_value) ) == -1) {
     OPENER_TRACE_ERR(
       "networkhandler tcp_listener: error setting socket option SO_REUSEADDR\n");
-    return kEipStatusError;
+    goto init_failed;
   }
 
   if(SetSocketToNonBlocking(g_network_status.tcp_listener) < 0) {
     OPENER_TRACE_ERR(
       "networkhandler tcp_listener: error setting socket to non-blocking on new socket\n");
-    return kEipStatusError;
+    goto init_failed;
   }
 
   /* create a new UDP socket */
@@ -180,7 +187,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   /* create a new UDP socket */
@@ -193,7 +200,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   /* Activates address reuse */
@@ -204,14 +211,14 @@ EipStatus NetworkHandlerInitialize(void) {
      == -1) {
     OPENER_TRACE_ERR(
       "networkhandler udp_global_broadcast_listener: error setting socket option SO_REUSEADDR\n");
-    return kEipStatusError;
+    goto init_failed;
   }
 
   if(SetSocketToNonBlocking(g_network_status.udp_global_broadcast_listener) <
      0) {
     OPENER_TRACE_ERR(
       "networkhandler udp_global_broadcast_listener: error setting socket to non-blocking on new socket\n");
-    return kEipStatusError;
+    goto init_failed;
   }
 
   /* Activates address reuse */
@@ -222,13 +229,13 @@ EipStatus NetworkHandlerInitialize(void) {
                  sizeof(set_socket_option_value) ) == -1) {
     OPENER_TRACE_ERR(
       "networkhandler udp_unicast_listener: error setting socket option SO_REUSEADDR\n");
-    return kEipStatusError;
+    goto init_failed;
   }
 
   if(SetSocketToNonBlocking(g_network_status.udp_unicast_listener) < 0) {
     OPENER_TRACE_ERR(
       "networkhandler udp_unicast_listener: error setting socket to non-blocking\n");
-    return kEipStatusError;
+    goto init_failed;
   }
 
   struct sockaddr_in my_address = {
@@ -247,7 +254,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   if( ( bind( g_network_status.udp_unicast_listener,
@@ -260,7 +267,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   /* have QoS DSCP explicit appear on UDP responses to unicast messages */
@@ -297,7 +304,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   if( ( bind( g_network_status.udp_global_broadcast_listener,
@@ -310,7 +317,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   /* have QoS DSCP explicit appear on UDP responses to broadcast messages */
@@ -355,7 +362,7 @@ EipStatus NetworkHandlerInitialize(void) {
       error_code,
       error_message);
     FreeErrorMessage(error_message);
-    return kEipStatusError;
+    goto init_failed;
   }
 
   /* add the listener socket to the master set */
@@ -373,6 +380,18 @@ EipStatus NetworkHandlerInitialize(void) {
   g_network_status.elapsed_time = 0;
 
   return kEipStatusOk;
+
+init_failed:
+  if (g_network_status.tcp_listener != kEipInvalidSocket)
+    CloseSocketPlatform(g_network_status.tcp_listener);
+  if (g_network_status.udp_unicast_listener != kEipInvalidSocket)
+    CloseSocketPlatform(g_network_status.udp_unicast_listener);
+  if (g_network_status.udp_global_broadcast_listener != kEipInvalidSocket)
+    CloseSocketPlatform(g_network_status.udp_global_broadcast_listener);
+  g_network_status.tcp_listener = kEipInvalidSocket;
+  g_network_status.udp_unicast_listener = kEipInvalidSocket;
+  g_network_status.udp_global_broadcast_listener = kEipInvalidSocket;
+  return kEipStatusError;
 }
 
 void CloseUdpSocket(int socket_handle) {
@@ -536,9 +555,21 @@ EipStatus NetworkHandlerProcessCyclic(void) {
 }
 
 EipStatus NetworkHandlerFinish(void) {
+  /* Sessions which connected but did not register are absent from the
+   * encapsulation session table. Close their sockets on every restart. */
+  for (size_t i = 0; i < OPENER_NUMBER_OF_SUPPORTED_SESSIONS; ++i) {
+    int socket_handle = g_timestamps[i].socket;
+    if (socket_handle != kEipInvalidSocket &&
+        socket_handle != g_network_status.tcp_listener) {
+      CloseTcpSocket(socket_handle);
+    }
+  }
   CloseTcpSocket(g_network_status.tcp_listener);
   CloseUdpSocket(g_network_status.udp_unicast_listener);
   CloseUdpSocket(g_network_status.udp_global_broadcast_listener);
+  g_network_status.tcp_listener = kEipInvalidSocket;
+  g_network_status.udp_unicast_listener = kEipInvalidSocket;
+  g_network_status.udp_global_broadcast_listener = kEipInvalidSocket;
   return kEipStatusOk;
 }
 

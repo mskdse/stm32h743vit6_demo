@@ -13,6 +13,9 @@
 /* 是否运行CAN OPEN协议栈 */
 #define USE_CAN_OPEN_RUN             0
 
+/* 是否运行COREMARK跑分测试 */
+#define USE_COREMARK_RUN             1
+
 /* 是否运行LWIP协议栈 */
 #define USE_LWIP_2_2_1_RUN           0
 
@@ -64,5 +67,7 @@
 
 #include "USBD_OPTS.h"
 #include "USBH_OPTS.h"
+
+#include "coremark_app.h"
 
 #endif

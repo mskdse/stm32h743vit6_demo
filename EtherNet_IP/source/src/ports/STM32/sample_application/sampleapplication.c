@@ -34,6 +34,11 @@ EipUint8 g_assembly_data09A[32]; /* Explicit */
 
 /* global functions called by the stack */
 EipStatus ApplicationInitialization(void) {
+  /* This callback runs on every stack restart. Never expose the previous
+   * owner's output command after a cable loss or network reconfiguration. */
+  memset(g_assembly_data096, 0, sizeof(g_assembly_data096));
+  memset(g_assembly_data064, 0, sizeof(g_assembly_data064));
+
   /* create 3 assembly object instances*/
 	
   /*INPUT*/
@@ -113,11 +118,14 @@ void HandleApplication(void) {
 void CheckIoConnectionEvent(unsigned int output_assembly_id,
                             unsigned int input_assembly_id,
                             IoConnectionEvent io_connection_event) {
-  /* maintain a correct output state according to the connection state*/
-
-  (void) output_assembly_id; /* suppress compiler warning */
-  (void) input_assembly_id; /* suppress compiler warning */
-  (void) io_connection_event; /* suppress compiler warning */
+  /* Drop the exclusive owner's last command when its I/O connection closes
+   * or times out (including a physical link loss). */
+  if (output_assembly_id == DEMO_APP_OUTPUT_ASSEMBLY_NUM &&
+      io_connection_event != kIoConnectionEventOpened) {
+    memset(g_assembly_data096, 0, sizeof(g_assembly_data096));
+    memset(g_assembly_data064, 0, sizeof(g_assembly_data064));
+  }
+  (void)input_assembly_id;
 }
 
 EipStatus AfterAssemblyDataReceived(CipInstance *instance) {
@@ -193,7 +201,15 @@ EipStatus ResetDeviceToInitialConfiguration(void) {
 
 void* CipCalloc(size_t number_of_elements,size_t size_of_element) 
 {
-	return pvPortMalloc(number_of_elements * size_of_element);
+  if (size_of_element != 0 &&
+      number_of_elements > ((size_t)-1) / size_of_element)
+    return NULL;
+
+  size_t bytes = number_of_elements * size_of_element;
+  void *data = pvPortMalloc(bytes);
+  if (data != NULL)
+    memset(data, 0, bytes);
+  return data;
 }
 
 void CipFree(void *data) 

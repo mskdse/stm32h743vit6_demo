@@ -1,5 +1,4 @@
 #include <stdint.h>
-#include <stdlib.h>
 #include "FreeRTOS.h"
 #include "task.h"
 #include "lwip/netif.h"
@@ -16,152 +15,117 @@
 
 #define OPENER_TASK_PRIORITY       (tskIDLE_PRIORITY + 2U)
 #define OPENER_TASK_STACK_SIZE     2048U
+#define OPENER_RETRY_DELAY_MS      250U
 
-static TaskHandle_t opener_ThreadId = NULL;
-volatile int g_end_stack = 1;
+static TaskHandle_t opener_thread_id = NULL;
+volatile int g_end_stack = 0;
 
 static void opener_thread(void *argument);
 
+/* Start the worker once. It waits for an address and restarts after link loss. */
 void opener_init(struct netif *netif)
 {
-    EipStatus eip_status;
-    uint8_t iface_mac[6];
-    EipUint16 unique_connection_id;
-
-    /* 确保网卡已经启用、链路正常并且已经获得IP */
-    if (netif == NULL ||
-        !netif_is_up(netif) ||
-        !netif_is_link_up(netif) ||
-        ip4_addr_isany_val(*netif_ip4_addr(netif)))
-    {
-        OPENER_TRACE_WARN("Ethernet interface not ready\r\n");
+    if (netif == NULL || opener_thread_id != NULL)
         return;
-    }
-
-    /* 初始化连接链表 */
-    DoublyLinkedListInitialize(&connection_list,
-                               CipConnectionObjectListArrayAllocator,
-                               CipConnectionObjectListArrayFree);
-
-    /* 获取MAC地址 */
-    eip_status = IfaceGetMacAddress(netif, iface_mac);
-    if (eip_status != kEipStatusOk)
-    {
-        OPENER_TRACE_ERR("Get MAC address failed\r\n");
-        return;
-    }
-		
-		uint32_t random_seed = (uint32_t)xTaskGetTickCount() ^ 0x9E3779B9U;
-		for(int i = 0; i < 6; i++)
-		{
-				random_seed = (random_seed << 5) | (random_seed >> 27),
-				random_seed ^= iface_mac[i];
-		}
-		if(random_seed == 0) random_seed = 0x6D2B79F5U;
-		SetXorShiftSeed(random_seed);
-
-    /* 产品序列号，正式产品应使用设备唯一序列号 */
-    SetDeviceSerialNumber(123456789U);
-
-    /* 生成本次协议栈启动使用的连接ID种子 */
-    unique_connection_id = (EipUint16)(
-        xTaskGetTickCount() ^
-        ((EipUint16)iface_mac[4] << 8) ^
-        iface_mac[5]);
-
-    if (unique_connection_id == 0)
-        unique_connection_id = 1;
-
-    /* 初始化CIP协议栈 */
-    eip_status = CipStackInit(unique_connection_id);
-    if (eip_status != kEipStatusOk)
-    {
-        OPENER_TRACE_ERR("CipStackInit failed: %d\r\n", (int)eip_status);
-        return;
-    }
-
-    /* 配置Ethernet Link对象 */
-    CipEthernetLinkSetMac(iface_mac);
-
-    /* 设置设备主机名 */
-    GetHostName(netif, &g_tcpip.hostname);
-
-    /* 获取当前网络参数 */
-    eip_status = IfaceGetConfiguration(
-        netif, &g_tcpip.interface_configuration);
-
-    if (eip_status != kEipStatusOk)
-    {
-        OPENER_TRACE_ERR("Get network configuration failed\r\n");
-        ShutdownCipStack();
-        return;
-    }
-
-    /* 初始化EtherNet/IP网络处理层 */
-    eip_status = NetworkHandlerInitialize();
-    if (eip_status != kEipStatusOk)
-    {
-        OPENER_TRACE_ERR("NetworkHandlerInitialize failed: %d\r\n",
-                         (int)eip_status);
-        ShutdownCipStack();
-        return;
-    }
 
     g_end_stack = 0;
-
-    /* 创建FreeRTOS任务 */
-    if (xTaskCreate(opener_thread,
-                    "OpENer",
-                    OPENER_TASK_STACK_SIZE,
-                    netif,
-                    OPENER_TASK_PRIORITY,
-                    &opener_ThreadId) != pdPASS)
+    if (xTaskCreate(opener_thread, "OpENer", OPENER_TASK_STACK_SIZE, netif,
+                    OPENER_TASK_PRIORITY, &opener_thread_id) != pdPASS)
     {
+        opener_thread_id = NULL;
         OPENER_TRACE_ERR("Create OpENer task failed\r\n");
-
-        g_end_stack = 1;
-        NetworkHandlerFinish();
-        ShutdownCipStack();
-        opener_ThreadId = NULL;
-        return;
     }
+}
 
-    OPENER_TRACE_INFO("OpENer task started, free heap: %u\r\n",
-                      (unsigned int)xPortGetFreeHeapSize());
+static int interface_ready(const struct netif *netif)
+{
+    return netif_is_up(netif) && netif_is_link_up(netif) &&
+           !ip4_addr_isany_val(*netif_ip4_addr(netif));
 }
 
 static void opener_thread(void *argument)
 {
     struct netif *netif = (struct netif *)argument;
-    EipStatus eip_status;
+    uint8_t iface_mac[6];
+    EipStatus status;
 
     while (!g_end_stack)
     {
-        eip_status = NetworkHandlerProcessCyclic();
-
-        if (eip_status != kEipStatusOk)
-        {
-            OPENER_TRACE_ERR("OpENer network handler error\r\n");
-            g_end_stack = 1;
+        while (!g_end_stack && !interface_ready(netif))
+            vTaskDelay(pdMS_TO_TICKS(OPENER_RETRY_DELAY_MS));
+        if (g_end_stack)
             break;
+
+        DoublyLinkedListInitialize(&connection_list,
+                                   CipConnectionObjectListArrayAllocator,
+                                   CipConnectionObjectListArrayFree);
+        status = IfaceGetMacAddress(netif, iface_mac);
+        if (status != kEipStatusOk)
+            goto retry;
+
+        uint32_t random_seed = (uint32_t)xTaskGetTickCount() ^ 0x9E3779B9U;
+        for (int i = 0; i < 6; ++i)
+        {
+            random_seed = (random_seed << 5) | (random_seed >> 27);
+            random_seed ^= iface_mac[i];
+        }
+        SetXorShiftSeed(random_seed ? random_seed : 0x6D2B79F5U);
+        SetDeviceSerialNumber(123456789U);
+
+        EipUint16 connection_id = (EipUint16)(xTaskGetTickCount() ^
+            ((EipUint16)iface_mac[4] << 8) ^ iface_mac[5]);
+        if (connection_id == 0)
+            connection_id = 1;
+
+        status = CipStackInit(connection_id);
+        if (status != kEipStatusOk)
+        {
+            OPENER_TRACE_ERR("CipStackInit failed: %d\r\n", (int)status);
+            ShutdownCipStack();
+            goto retry;
         }
 
-        if (!IfaceLinkIsUp(netif))
+        CipEthernetLinkSetMac(iface_mac);
+        GetHostName(netif, &g_tcpip.hostname);
+        status = IfaceGetConfiguration(netif, &g_tcpip.interface_configuration);
+        if (status != kEipStatusOk || !interface_ready(netif))
         {
-            OPENER_TRACE_WARN("Ethernet link down\r\n");
-            g_end_stack = 1;
-            break;
+            ShutdownCipStack();
+            goto retry;
         }
+
+        status = NetworkHandlerInitialize();
+        if (status != kEipStatusOk)
+        {
+            OPENER_TRACE_ERR("NetworkHandlerInitialize failed: %d\r\n", (int)status);
+            ShutdownCipStack();
+            goto retry;
+        }
+
+        OPENER_TRACE_INFO("OpENer started, free heap: %u\r\n",
+                          (unsigned int)xPortGetFreeHeapSize());
+        while (!g_end_stack && interface_ready(netif) &&
+               g_tcpip.interface_configuration.ip_address == netif_ip4_addr(netif)->addr &&
+               g_tcpip.interface_configuration.network_mask == netif_ip4_netmask(netif)->addr &&
+               g_tcpip.interface_configuration.gateway == netif_ip4_gw(netif)->addr)
+        {
+            status = NetworkHandlerProcessCyclic();
+            if (status != kEipStatusOk)
+            {
+                OPENER_TRACE_ERR("OpENer network handler error\r\n");
+                break;
+            }
+        }
+
+        ShutdownCipStack();
+        NetworkHandlerFinish();
+        OPENER_TRACE_INFO("OpENer stopped; waiting for network\r\n");
+
+retry:
+        if (!g_end_stack)
+            vTaskDelay(pdMS_TO_TICKS(OPENER_RETRY_DELAY_MS));
     }
 
-    /* 关闭网络处理层 */
-    NetworkHandlerFinish();
-
-    /* 释放CIP协议栈资源 */
-    ShutdownCipStack();
-
-    OPENER_TRACE_INFO("OpENer task stopped\r\n");
-
-    opener_ThreadId = NULL;
+    opener_thread_id = NULL;
     vTaskDelete(NULL);
 }
